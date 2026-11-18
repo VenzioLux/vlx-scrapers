@@ -52,6 +52,8 @@ scrapers/
 │   └── top4top.mjs
 ├── stalk/               # input username/nama -> output profil + daftar post
 │   └── jne/jnetrack.mjs
+├── ai/                  # klien layanan AI
+│   └── claude.mjs
 ├── tools/               # utilitas pendukung, bukan media
 │   └── tempmail/{ik,tmail,emailqu}.mjs
 └── other/               # belum ada kategori pas
@@ -83,6 +85,7 @@ Detail mode, batas, dan cara kerja tiap scraper ada di header file-nya.
 | `tools/tempmail/ik.mjs` | Email sementara InboxKitten: inbox + baca pesan |
 | `tools/tempmail/tmail.mjs` | Email sementara Tmail Cloud: bikin alamat, inbox, baca |
 | `tools/tempmail/emailqu.mjs` | Email sementara EmailQu: bikin alamat, inbox, baca |
+| `ai/claude.mjs` | Claude: riwayat percakapan + kirim prompt (cookie sendiri) |
 
 ---
 
