@@ -18,14 +18,17 @@ bukan wrapper doang.
 
 > Beberapa scraper memakai tool sistem opsional (mis. `ffmpeg`) atau engine
 > pihak ketiga. Kalau tool/engine-nya gak ada atau mati, fitur itu fallback
-> atau di-skip — scraper tetap jalan. Syarat utamanya cuma Node ≥ 18.
+> atau di-skip — scraper tetap jalan. Syarat utamanya cuma Node ≥ 18. Satu
+> pengecualian: `bypass/bicoLink.mjs` butuh `curl` di PATH (Node-nya di-403
+> sama bicolink), dan `downloader/soundcloud/sndCl.mjs` butuh `ffmpeg` buat
+> mode unduh.
 
 ---
 
 ## Prinsip
 
 1. **Diuji dulu, masuk kemudian.** Yang gagal atau setengah jalan gak naik.
-2. **Error dijelaskan** — output error punya `kind` + pesan gaya mesin, plus
+2. **Error dijelaskan** — output error punya `kind`, plus
    `detail` berisi konteks mentah dari server.
 3. **Batas server dihormati** — rate limit dan anti-abuse diakali dengan akal,
    bukan di-spam sampai IP diblokir permanen.
@@ -47,7 +50,11 @@ scrapers/
 │   ├── fb/fbFast.mjs
 │   ├── ig/igVox.mjs
 │   ├── x/xGst.mjs
+│   ├── soundcloud/sndCl.mjs
 │   └── lk21/lk21P2p.mjs
+├── bypass/              # input link dipagari iklan -> output URL tujuan
+│   ├── sflGl.mjs
+│   └── bicoLink.mjs
 ├── uploader/            # input file lokal -> output link/status
 │   └── top4top.mjs
 ├── stalk/               # input username/nama -> output profil + daftar post
@@ -79,6 +86,7 @@ Detail mode, batas, dan cara kerja tiap scraper ada di header file-nya.
 | `downloader/fb/fbFast.mjs` | Facebook: video/reel HD+SD, audio |
 | `downloader/x/xGst.mjs` | X/Twitter: video sampai 4K, foto, profil |
 | `downloader/lk21/lk21P2p.mjs` | LK21: info, streams, episodes, unduh MP4 |
+| `downloader/soundcloud/sndCl.mjs` | SoundCloud: search, metadata, stream, unduh audio |
 | `uploader/top4top.mjs` | Upload file ke top4top.me |
 | `stalk/jne/jnetrack.mjs` | Tracking resi JNE |
 | `other/julzFnd.mjs` | Cari link preset Alight Motion dari komentar video |
@@ -86,6 +94,8 @@ Detail mode, batas, dan cara kerja tiap scraper ada di header file-nya.
 | `tools/tempmail/tmail.mjs` | Email sementara Tmail Cloud: bikin alamat, inbox, baca |
 | `tools/tempmail/emailqu.mjs` | Email sementara EmailQu: bikin alamat, inbox, baca |
 | `ai/claude.mjs` | Claude: riwayat percakapan + kirim prompt (cookie sendiri) |
+| `bypass/sflGl.mjs` | Bypass SafelinkU (sfl.gl): lewatin iklan + countdown, dapet URL tujuan |
+| `bypass/bicoLink.mjs` | Bypass bicolink: lewatin iklan + captcha, dapet URL tujuan |
 
 ---
 
