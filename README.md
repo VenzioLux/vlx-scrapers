@@ -54,7 +54,8 @@ scrapers/
 │   └── lk21/lk21P2p.mjs
 ├── bypass/              # input link dipagari iklan -> output URL tujuan
 │   ├── sflGl.mjs
-│   └── bicoLink.mjs
+│   ├── bicoLink.mjs
+│   └── move2link.mjs
 ├── uploader/            # input file lokal -> output link/status
 │   └── top4top.mjs
 ├── stalk/               # input username/nama -> output profil + daftar post
@@ -62,7 +63,8 @@ scrapers/
 ├── ai/                  # klien layanan AI
 │   └── claude.mjs
 ├── tools/               # utilitas pendukung, bukan media
-│   └── tempmail/{ik,tmail,emailqu}.mjs
+│   ├── tempmail/{ik,tmail,emailqu}.mjs
+│   └── enhanced/jpgHd.mjs
 └── other/               # belum ada kategori pas
     └── julzFnd.mjs
 ```
@@ -94,8 +96,10 @@ Detail mode, batas, dan cara kerja tiap scraper ada di header file-nya.
 | `tools/tempmail/tmail.mjs` | Email sementara Tmail Cloud: bikin alamat, inbox, baca |
 | `tools/tempmail/emailqu.mjs` | Email sementara EmailQu: bikin alamat, inbox, baca |
 | `ai/claude.mjs` | Claude: riwayat percakapan + kirim prompt (cookie sendiri) |
+| `tools/enhanced/jpgHd.mjs` | jpgHD: enhance/colorize/enlarge foto (AI), mode ikut menu situs, kuota anonim diputar via X-Forwarded-For |
 | `bypass/sflGl.mjs` | Bypass SafelinkU (sfl.gl): lewatin iklan + countdown, dapet URL tujuan |
 | `bypass/bicoLink.mjs` | Bypass bicolink: lewatin iklan + captcha, dapet URL tujuan |
+| `bypass/move2link.mjs` | Bypass move2link: lewatin iklan + dwell per step (1-step & multi-step), dapet URL tujuan |
 
 ---
 
