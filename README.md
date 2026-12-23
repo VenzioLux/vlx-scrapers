@@ -51,7 +51,8 @@ scrapers/
 │   ├── ig/igVox.mjs
 │   ├── x/xGst.mjs
 │   ├── soundcloud/sndCl.mjs
-│   └── lk21/lk21P2p.mjs
+│   ├── lk21/lk21P2p.mjs
+│   └── izzmovies/izzMv.mjs
 ├── bypass/              # input link dipagari iklan -> output URL tujuan
 │   ├── sflGl.mjs
 │   ├── bicoLink.mjs
@@ -88,6 +89,7 @@ Detail mode, batas, dan cara kerja tiap scraper ada di header file-nya.
 | `downloader/fb/fbFast.mjs` | Facebook: video/reel HD+SD, audio |
 | `downloader/x/xGst.mjs` | X/Twitter: video sampai 4K, foto, profil |
 | `downloader/lk21/lk21P2p.mjs` | LK21: info, streams, episodes, unduh MP4 |
+| `downloader/izzmovies/izzMv.mjs` | IzzMovies: home, search, scan, detail, watch (server stream), read (komik/novel) — movie/anime/komik/novel |
 | `downloader/soundcloud/sndCl.mjs` | SoundCloud: search, metadata, stream, unduh audio |
 | `uploader/top4top.mjs` | Upload file ke top4top.me |
 | `stalk/jne/jnetrack.mjs` | Tracking resi JNE |
