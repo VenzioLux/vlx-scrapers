@@ -8,7 +8,7 @@ Features:
 - Detail judul: metadata + daftar episode/chapter + semua server stream & download
 - Episode: ambil semua server stream + link download (watch)
 - Chapter: baca komik (gambar) atau novel (teks) per chapter (read)
-- Guard situs ditembus murni di Node: proof-of-work SHA-256 + handshake, lalu request ditandatangani (x-izz-sig) dan response didekripsi XOR
+- Guard situs ditembus murni di Node: proof-of-work SHA-256 + handshake, lalu request ditandatangani (x-mv-sig) dan response didekripsi XOR
 - Tanpa login, tanpa browser, nol dependency, Node >= 18
 - Output JSON zero-null, error seragam {status:"error", kind, error, detail?}
 
@@ -74,7 +74,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const T = 25000
 const PACE_MS = 1300
 const CATS = ['movie', 'anime', 'komik', 'novel']
-const POW_PREFIX = '000'
+const POW_PREFIX = '0000'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -120,6 +120,7 @@ class Session {
         this.jar = {}
         this.sk = ''
         this.a = ''
+        this.s = ''
     }
 
     cookieHeader() {
@@ -136,7 +137,12 @@ class Session {
     }
 
     async req(url, opts = {}) {
-        const headers = { 'user-agent': UA, ...(opts.headers || {}) }
+        const headers = {
+            'user-agent': UA,
+            accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+            'accept-language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+            ...(opts.headers || {}),
+        }
         const ck = this.cookieHeader()
         if (ck) headers.cookie = ck
         let res
@@ -156,17 +162,24 @@ class Session {
             throw mkFail('ip_blocked', `izzmovies home page rejected http ${home.status} access blocked`, await home.text())
         }
         const html = await home.text()
-        const m = html.match(/__IZZ_TOKEN__\s*=\s*"([^"]+)"/)
-        if (!m) throw mkFail('parse_changed', 'izzmovies home page has no session token')
+        const m = html.match(/__MV_SEED__\s*=\s*"([^"]+)"/)
+        if (!m) throw mkFail('parse_changed', 'izzmovies home page has no session seed')
         const token = m[1]
         const sd = token.split('.')[0]
         let n = 0
-        while (n < 5000000 && !sha256hex(`${sd}:${n}`).startsWith(POW_PREFIX)) n++
+        while (n < 5000000 && !sha256hex(`${sd}:${n}:mv`).startsWith(POW_PREFIX)) n++
         if (n >= 5000000) throw mkFail('parse_changed', 'izzmovies proof-of-work solution not found within limit')
         const hs = await this.req(`${BASE}/api/handshake`, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', origin: BASE, referer: `${BASE}/home` },
-            body: JSON.stringify({ c: token, n, env: { wd: false, l: 1, p: 'Win32', tz: 'Asia/Jakarta' } }),
+            headers: {
+                'content-type': 'application/json',
+                origin: BASE,
+                referer: `${BASE}/home`,
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+                'sec-fetch-dest': 'empty',
+            },
+            body: JSON.stringify({ c: token, n, env: { wd: false, l: 1, p: 'Win32', sw: 1920, dpr: 1, tz: 'Asia/Jakarta' } }),
         })
         let hj
         try {
@@ -174,16 +187,17 @@ class Session {
         } catch {
             throw mkFail('parse_changed', `izzmovies handshake returned non-json http ${hs.status}`)
         }
-        if (!hs.ok || !hj.ok || !hj.k || !hj.a) {
+        if (!hs.ok || !hj.ok || !hj.k || !hj.a || !hj.s) {
             if (hs.status === 403) throw mkFail('ip_blocked', 'izzmovies handshake denied this ip or session', hj.message)
-            throw mkFail('auth_required', 'izzmovies handshake rejected token or fingerprint', hj.message)
+            throw mkFail('auth_required', 'izzmovies handshake rejected seed or fingerprint', hj.message)
         }
-        const mask = Buffer.from(sha256hex(`${token}|${n}`), 'hex')
+        const mask = Buffer.from(sha256hex(`${token}|${n}|mv`), 'hex')
         const kb = Buffer.from(hj.k, 'base64')
         let sk = ''
         for (let i = 0; i < kb.length; i++) sk += String.fromCharCode(kb[i] ^ mask[i % mask.length])
         this.sk = sk
         this.a = hj.a
+        this.s = hj.s
     }
 
     async izz(path) {
@@ -192,15 +206,18 @@ class Session {
             const pn = path.split('?')[0]
             const ts = String(Date.now())
             const nc = crypto.randomBytes(8).toString('hex') + Date.now().toString(36)
-            const sig = sha256hex(`${this.sk}|${this.a}|${pn}|${ts}|${nc}`)
+            const sig = sha256hex(`${this.sk}|${this.a}|${this.s}|${pn}|${ts}|${nc}`)
             const res = await this.req(BASE + path, {
                 headers: {
                     accept: 'application/json',
                     referer: `${BASE}/`,
-                    'x-izz-auth': this.a,
-                    'x-izz-ts': ts,
-                    'x-izz-nonce': nc,
-                    'x-izz-sig': sig,
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                    'sec-fetch-dest': 'empty',
+                    'x-mv-auth': this.a,
+                    'x-mv-ts': ts,
+                    'x-mv-nonce': nc,
+                    'x-mv-sig': sig,
                 },
             })
             let j
@@ -213,10 +230,11 @@ class Session {
             if (res.status === 403 && !j.status) {
                 this.sk = ''
                 this.a = ''
+                this.s = ''
                 continue
             }
             if (j.d) {
-                const dk = Buffer.from(sha256hex(`${this.sk}|${nc}|${ts}`), 'hex')
+                const dk = Buffer.from(sha256hex(`${this.sk}|${nc}|${ts}|${this.s}`), 'hex')
                 const db = Buffer.from(j.d, 'base64')
                 let txt = ''
                 for (let i = 0; i < db.length; i++) txt += String.fromCharCode(db[i] ^ dk[i % dk.length])
@@ -331,8 +349,8 @@ function selftest() {
     const assert = (cond, label) => { if (!cond) throw mkFail('unknown', `selftest failed ${label}`) }
     const sd = 'izzmovies-selftest'
     let n = 0
-    while (!sha256hex(`${sd}:${n}`).startsWith(POW_PREFIX)) n++
-    assert(sha256hex(`${sd}:${n}`).startsWith(POW_PREFIX), 'pow solution valid')
+    while (!sha256hex(`${sd}:${n}:mv`).startsWith(POW_PREFIX)) n++
+    assert(sha256hex(`${sd}:${n}:mv`).startsWith(POW_PREFIX), 'pow solution valid')
 
     // XOR base64(k)
     const sk = 'kunci-sesi-32-byte-panjangnya-ok'
@@ -344,8 +362,8 @@ function selftest() {
     assert(dec === sk, 'xor key roundtrip')
 
     // signature deterministik
-    assert(sha256hex('sk|a|/api/home|1|nc') === sha256hex('sk|a|/api/home|1|nc'), 'signature deterministic')
-    assert(sha256hex('sk|a|/api/home|1|nc') !== sha256hex('sk|a|/api/search|1|nc'), 'signature binds path')
+    assert(sha256hex('sk|a|s|/api/home|1|nc') === sha256hex('sk|a|s|/api/home|1|nc'), 'signature deterministic')
+    assert(sha256hex('sk|a|s|/api/home|1|nc') !== sha256hex('sk|a|s|/api/search|1|nc'), 'signature binds path')
 
     for (const c of CATS) assert(assertCat(c) === c, `cat ${c} accepted`)
     let threw = false
