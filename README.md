@@ -58,7 +58,8 @@ scrapers/
 │   ├── bicoLink.mjs
 │   └── move2link.mjs
 ├── uploader/            # input file lokal -> output link/status
-│   └── top4top.mjs
+│   ├── top4top.mjs
+│   └── top4topIo.mjs
 ├── stalk/               # input username/nama -> output profil + daftar post
 │   └── jne/jnetrack.mjs
 ├── ai/                  # klien layanan AI
@@ -89,9 +90,10 @@ Detail mode, batas, dan cara kerja tiap scraper ada di header file-nya.
 | `downloader/fb/fbFast.mjs` | Facebook: video/reel HD+SD, audio |
 | `downloader/x/xGst.mjs` | X/Twitter: video sampai 4K, foto, profil |
 | `downloader/lk21/lk21P2p.mjs` | LK21: info, streams, episodes, unduh MP4 |
-| `downloader/izzmovies/izzMv.mjs` | IzzMovies: home, search, scan, detail, watch (server stream), read (komik/novel) — movie/anime/komik/novel |
+| `downloader/izzmovies/izzMv.mjs` | IzzMovies: home, search, scan, detail, watch (server stream), read (komik/novel), download (gambar/teks/video) |
 | `downloader/soundcloud/sndCl.mjs` | SoundCloud: search, metadata, stream, unduh audio |
 | `uploader/top4top.mjs` | Upload file ke top4top.me |
+| `uploader/top4topIo.mjs` | Upload gambar/file ke top4top.io |
 | `stalk/jne/jnetrack.mjs` | Tracking resi JNE |
 | `other/julzFnd.mjs` | Cari link preset Alight Motion dari komentar video |
 | `tools/tempmail/ik.mjs` | Email sementara InboxKitten: inbox + baca pesan |
